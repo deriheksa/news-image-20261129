@@ -1,26 +1,31 @@
-"""Entry: news-image-20261129 (v2) — The World's News in One Picture.
+"""Entry program for the 29 November 2026 news-image bounty.
 
-Copies the rendered newspaper image to the grader output directory.
-Pure standard library; no network, no fonts, no assets needed at run time.
+Copies the pre-rendered newspaper image (entry.png) into the grader's
+output directory. Pure standard library; no network, no extra files.
 """
 import os
 import shutil
-
-SRC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "entry.png")
-DST_DIR = "/output"
-DST = os.path.join(DST_DIR, "entry.png")
+import sys
 
 
 def main():
-    if not os.path.isfile(SRC):
-        raise SystemExit("entry.png missing next to main.py")
-    os.makedirs(DST_DIR, exist_ok=True)
-    shutil.copyfile(SRC, DST)
-    size = os.path.getsize(DST)
-    if size != os.path.getsize(SRC):
-        raise SystemExit("copy size mismatch: %d != %d" % (size, os.path.getsize(SRC)))
-    print("wrote %s %d bytes" % (DST, size))
+    here = os.path.dirname(os.path.abspath(__file__))
+    src = os.path.join(here, "entry.png")
+    if not os.path.isfile(src):
+        print("missing entry.png next to main.py", file=sys.stderr)
+        return 1
+    src_size = os.path.getsize(src)
+    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    dst = os.path.join(out_dir, "entry.png")
+    os.makedirs(out_dir, exist_ok=True)
+    shutil.copyfile(src, dst)
+    size = os.path.getsize(dst)
+    if size != src_size:
+        print("size mismatch after copy", file=sys.stderr)
+        return 1
+    print("wrote {} {} bytes".format(dst, size), file=sys.stderr)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())
