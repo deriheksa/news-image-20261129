@@ -1,34 +1,28 @@
-"""Entry program for the 29 November 2026 news-image bounty (v4j).
+"""Copy the entry image to the grader output directory.
 
-Copies the pre-rendered newspaper front page (entry.png) into the
-grader's output directory. Pure Python standard library only: no
-network access, no third-party packages, no extra files.
+Reads entry.png from the repository root and writes it to
+/output/entry.png, creating the output directory when needed.
+Standard library only.
 """
 
 import os
 import shutil
-import sys
+from pathlib import Path
 
 
 def main():
-    here = os.path.dirname(os.path.abspath(__file__))
-    src = os.path.join(here, "entry.png")
-    if not os.path.isfile(src):
-        print("error: entry.png is missing next to main.py", file=sys.stderr)
-        return 1
-    out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    os.makedirs(out_dir, exist_ok=True)
-    dst = os.path.join(out_dir, "entry.png")
-    shutil.copyfile(src, dst)
-    src_size = os.path.getsize(src)
-    dst_size = os.path.getsize(dst)
-    if dst_size != src_size:
-        print("error: copied %d bytes, expected %d" % (dst_size, src_size),
-              file=sys.stderr)
-        return 1
-    print("wrote %s (%d bytes)" % (dst, dst_size))
-    return 0
+    here = Path(__file__).resolve().parent
+    source = here / "entry.png"
+    if not source.is_file():
+        raise SystemExit("entry.png not found next to main.py")
+    out_dir = Path("/output")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    target = out_dir / "entry.png"
+    shutil.copyfile(source, target)
+    # Confirm the copy is complete before the grader reads it.
+    if target.stat().st_size != source.stat().st_size:
+        raise SystemExit("copy incomplete: size mismatch")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()
