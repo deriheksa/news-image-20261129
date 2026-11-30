@@ -5,7 +5,6 @@ Reads entry.png from the repository root and writes it to
 Standard library only.
 """
 
-import os
 import shutil
 from pathlib import Path
 
@@ -22,6 +21,9 @@ def main():
     # Confirm the copy is complete before the grader reads it.
     if target.stat().st_size != source.stat().st_size:
         raise SystemExit("copy incomplete: size mismatch")
+    # Also confirm the bytes are identical, not just the size.
+    if target.read_bytes() != source.read_bytes():
+        raise SystemExit("copy incomplete: content mismatch")
 
 
 if __name__ == "__main__":
